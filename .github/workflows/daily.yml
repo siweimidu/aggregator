@@ -14,20 +14,20 @@ env:
   # 时区
   TZ: Asia/Shanghai
 
-  # 网络代理聚合配置（必填，JSON 字符串，见 README_CN / subscribe/examples）
-  SUBSCRIBE_CONF: ${{ secrets.SUBSCRIBE_CONF }}
+  # GitHub 访问令牌（用于编辑 Gist）
+  GIST_PAT: ${{ secrets.GIST_PAT }}
 
-  # 推送令牌（必填，具有 gist 权限的 GitHub Token）
-  PUSH_TOKEN: ${{ secrets.PUSH_TOKEN }}
+  # GitHub 用户名 / Gist ID，格式：username/gist_id
+  GIST_LINK: ${{ secrets.GIST_LINK }}
 
-  # 可选开关（在仓库 Settings → Variables 配置）
-  SKIP_ALIVE_CHECK: ${{ vars.SKIP_ALIVE_CHECK }}
-  SKIP_REMARK: ${{ vars.SKIP_REMARK }}
-  WORKFLOW_MODE: ${{ vars.WORKFLOW_MODE }}
+  # 你自维护的机场列表地址（可选）
+  CUSTOMIZE_LINK: ${{ secrets.CUSTOMIZE_LINK }}
+
+  # 是否包含特殊协议：vless / hysteria2 / hysteria 等
   ENABLE_SPECIAL_PROTOCOLS: ${{ vars.ENABLE_SPECIAL_PROTOCOLS }}
 
 jobs:
-  process:
+  collect:
     runs-on: ubuntu-latest
 
     steps:
@@ -46,8 +46,24 @@ jobs:
       - name: Install
         run: pip3 install -r requirements.txt
 
-      - name: Process
-        run: python -u subscribe/process.py --overwrite
+      - name: Check
+        run: |
+          if [ -z "$GIST_PAT" ]; then
+              echo "Error: secret 'GIST_PAT' cannot be empty"
+              exit 1
+          fi
+          if [ -z "$GIST_LINK" ]; then
+              echo "Error: secret 'GIST_LINK' cannot be empty"
+              exit 1
+          fi
+          LINK_PARTS=$(echo "$GIST_LINK" | awk -F'/' 'NF==2 && $1!="" && $2!=""')
+          if [ -z "$LINK_PARTS" ]; then
+              echo "Error: secret 'GIST_LINK' is not valid, should be 'username/gist_id' format"
+              exit 1
+          fi
+
+      - name: Collect
+        run: python -u subscribe/collect.py --all --overwrite --skip
 
       - name: Timestamp
         run: date
