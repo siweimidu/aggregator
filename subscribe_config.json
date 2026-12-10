@@ -26,8 +26,7 @@
       "list_only": true,
       "targets": {
         "clash": "clash",
-        "singbox": "singbox",
-        "v2ray": "v2ray"
+        "singbox": "singbox"
       }
     }
   },
