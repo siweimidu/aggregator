@@ -1,6 +1,6 @@
 name: Daily
 
-# 每天自动运行一次（UTC 00:00 = 北京时间 08:00）
+# 每天自动运行一次：抓取公开免费订阅 -> 验证 -> 转 Clash/V2Ray/Singbox -> 覆盖写入 Gist
 on:
   schedule:
     # 每天 UTC 00:17 = 北京时间 08:17（错开整点，避免 GitHub 整点定时被延迟/跳过）
@@ -12,24 +12,26 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # 时区
   TZ: Asia/Shanghai
 
-  # GitHub 访问令牌（用于编辑 Gist）
-  GIST_PAT: ${{ secrets.GIST_PAT }}
+  # 采集/存储配置（仓库内文件）
+  SUBSCRIBE_CONF: ${{ github.workspace }}/subscribe_config.json
 
-  # GitHub 用户名 / Gist ID，格式：username/gist_id
-  GIST_LINK: ${{ secrets.GIST_LINK }}
+  # 推送 Gist 用的令牌
+  PUSH_TOKEN: ${{ secrets.PUSH_TOKEN }}
 
-  # 你自维护的机场列表地址（可选）
-  CUSTOMIZE_LINK: ${{ secrets.CUSTOMIZE_LINK }}
+  # github 通道搜索用令牌（复用同一个 PAT）
+  GH_TOKEN: ${{ secrets.PUSH_TOKEN }}
 
-  # 是否包含特殊协议：vless / hysteria2 / hysteria 等
+  SKIP_ALIVE_CHECK: ${{ vars.SKIP_ALIVE_CHECK }}
+  SKIP_REMARK: ${{ vars.SKIP_REMARK }}
+  WORKFLOW_MODE: ${{ vars.WORKFLOW_MODE }}
   ENABLE_SPECIAL_PROTOCOLS: ${{ vars.ENABLE_SPECIAL_PROTOCOLS }}
 
 jobs:
-  collect:
+  process:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
 
     steps:
       - name: Checkout
@@ -47,25 +49,8 @@ jobs:
       - name: Install
         run: pip3 install -r requirements.txt
 
-      - name: Check
-        run: |
-          if [ -z "$GIST_PAT" ]; then
-              echo "Error: secret 'GIST_PAT' cannot be empty"
-              exit 1
-          fi
-          if [ -z "$GIST_LINK" ]; then
-              echo "Error: secret 'GIST_LINK' cannot be empty"
-              exit 1
-          fi
-          LINK_PARTS=$(echo "$GIST_LINK" | awk -F'/' 'NF==2 && $1!="" && $2!=""')
-          if [ -z "$LINK_PARTS" ]; then
-              echo "Error: secret 'GIST_LINK' is not valid, should be 'username/gist_id' format"
-              exit 1
-          fi
-
-      - name: Collect
-        # 无上限全量爬取（不限制页数 / 不做存活校验）
-        run: python -u subscribe/collect.py --all --overwrite --skip
+      - name: Process
+        run: python -u subscribe/process.py --overwrite
 
       - name: Timestamp
         run: date
