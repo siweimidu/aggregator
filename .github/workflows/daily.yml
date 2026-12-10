@@ -1,0 +1,53 @@
+name: Daily
+
+# 每天自动运行一次（UTC 00:00 = 北京时间 08:00）
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.repository }}
+  cancel-in-progress: true
+
+env:
+  # 时区
+  TZ: Asia/Shanghai
+
+  # 网络代理聚合配置（必填，JSON 字符串，见 README_CN / subscribe/examples）
+  SUBSCRIBE_CONF: ${{ secrets.SUBSCRIBE_CONF }}
+
+  # 推送令牌（必填，具有 gist 权限的 GitHub Token）
+  PUSH_TOKEN: ${{ secrets.PUSH_TOKEN }}
+
+  # 可选开关（在仓库 Settings → Variables 配置）
+  SKIP_ALIVE_CHECK: ${{ vars.SKIP_ALIVE_CHECK }}
+  SKIP_REMARK: ${{ vars.SKIP_REMARK }}
+  WORKFLOW_MODE: ${{ vars.WORKFLOW_MODE }}
+  ENABLE_SPECIAL_PROTOCOLS: ${{ vars.ENABLE_SPECIAL_PROTOCOLS }}
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Prepare
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+          architecture: "x64"
+          cache: "pip"
+
+      - name: Install
+        run: pip3 install -r requirements.txt
+
+      - name: Process
+        run: python -u subscribe/process.py --overwrite
+
+      - name: Timestamp
+        run: date
