@@ -1,0 +1,54 @@
+{
+  "sites": [],
+  "crawl": {
+    "enable": true,
+    "include_nodes": true,
+    "max_fails": 5,
+    "exclude": "",
+    "task": {
+      "push_to": ["proxy"]
+    },
+    "github": {
+      "enable": true,
+      "pages": 2,
+      "push_to": ["proxy"],
+      "exclude": "",
+      "exclude_repos": []
+    },
+    "google": { "enable": false },
+    "yandex": { "enable": false },
+    "telegram": { "enable": false },
+    "twitter": { "enable": false }
+  },
+  "groups": {
+    "proxy": {
+      "emoji": true,
+      "list_only": true,
+      "targets": {
+        "clash": "clash",
+        "singbox": "singbox",
+        "v2ray": "v2ray"
+      }
+    }
+  },
+  "storage": {
+    "engine": "gist",
+    "items": {
+      "clash": {
+        "username": "siweimidu",
+        "gist_id": "0b0e5d5ca9694d867a9b4fde77517563",
+        "filename": "clash.yaml"
+      },
+      "singbox": {
+        "username": "siweimidu",
+        "gist_id": "0b0e5d5ca9694d867a9b4fde77517563",
+        "filename": "singbox.yaml"
+      },
+      "v2ray": {
+        "username": "siweimidu",
+        "gist_id": "0b0e5d5ca9694d867a9b4fde77517563",
+        "filename": "v2ray.yaml"
+      }
+    }
+  }
+}
