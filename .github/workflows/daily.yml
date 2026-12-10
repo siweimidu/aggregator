@@ -65,7 +65,8 @@ jobs:
           fi
 
       - name: Collect
-        run: python -u subscribe/collect.py --all --overwrite --skip
+        # 每天只爬机场列表前 3 页，控制每日运行时长；如需更多把 -p 调大
+        run: python -u subscribe/collect.py --all --overwrite --skip -p 3
 
       - name: Timestamp
         run: date
