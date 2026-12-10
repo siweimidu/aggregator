@@ -29,8 +29,6 @@ env:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    # 安全阀：全量采集可能较慢，最多跑 60 分钟
-    timeout-minutes: 60
 
     steps:
       - name: Checkout
@@ -46,7 +44,7 @@ jobs:
           cache: "pip"
 
       - name: Install
-        run: pip3 install -r requirements.txt
+        run: pip3 install --no-cache-dir -r requirements.txt
 
       - name: Check
         run: |
@@ -65,8 +63,8 @@ jobs:
           fi
 
       - name: Collect
-        # 每天只爬机场列表前 3 页，控制每日运行时长；如需更多把 -p 调大
-        run: python -u subscribe/collect.py --all --overwrite --skip -p 3
+        # 无上限全量爬取（不限制页数 / 不做存活校验）
+        run: python -u subscribe/collect.py --all --overwrite --skip
 
       - name: Timestamp
         run: date
